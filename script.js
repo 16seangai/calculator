@@ -31,7 +31,7 @@ function operate(operator, a, b) {
     let result;
     switch (operator) {
         case '+': result = add(a, b); break;
-        case '–': result = subtract(a, b); break;
+        case '-': result = subtract(a, b); break;
         case '×': result = multiply(a, b); break;
         case '÷': result = divide(a, b); break;
         case '%': result = mod(a, b); break;
@@ -39,7 +39,7 @@ function operate(operator, a, b) {
     return result;
 }
 
-function reset() {
+function fullReset() {
     operand1 = null;
     operator = null;
     operand2 = null;
@@ -47,8 +47,14 @@ function reset() {
     shouldResetDisplay = false;
 }
 
+function resetDisplay() {
+    shouldResetDisplay = true;
+    decimalButton.disabled = false;
+}
+
 const display = document.querySelector('.display');
 const buttons = document.querySelector('.buttons');
+const decimalButton = document.querySelector('#decimal')
 
 buttons.addEventListener('click', (e) => {
     const target = e.target;
@@ -63,7 +69,7 @@ buttons.addEventListener('click', (e) => {
     switch (value) {
         case 'C':
             display.textContent = '0';
-            reset();
+            fullReset();
             break;
 
         case '⌫':
@@ -73,7 +79,7 @@ buttons.addEventListener('click', (e) => {
         case '%':
         case '÷':
         case '×':
-        case '–':
+        case '-':
         case '+':
             if (mostRecentWasOperator) {
                 operator = value;
@@ -88,7 +94,7 @@ buttons.addEventListener('click', (e) => {
                 operator = value;
             }
             mostRecentWasOperator = true;
-            shouldResetDisplay = true;
+            resetDisplay();
             break;
 
         case '=':
@@ -96,9 +102,19 @@ buttons.addEventListener('click', (e) => {
                 operand2 = parseFloat(display.textContent);
                 result = operate(operator, operand1, operand2)
                 display.textContent = result;
-                reset();
+                fullReset();
             }
-            shouldResetDisplay = true;
+            resetDisplay();
+            break;
+
+        case '.':
+            if (shouldResetDisplay) {
+                display.textContent = '0' + value;
+                shouldResetDisplay = false;
+            } else {
+                display.textContent = display.textContent + value;
+            }
+            decimalButton.disabled = true;
             break;
 
         default:
